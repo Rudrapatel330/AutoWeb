@@ -8,15 +8,17 @@ const Topbar = () => {
   const setSelectedId = useStore(state => state.setSelectedId);
   const objects = useStore(state => state.objects);
   const keyframes = useStore(state => state.keyframes);
-  const uiElements = useStore(state => state.uiElements);
+  const visuals = useStore(state => state.visuals);
   const transformMode = useStore(state => state.transformMode);
   const setTransformMode = useStore(state => state.setTransformMode);
   const viewMode = useStore(state => state.viewMode);
   const setViewMode = useStore(state => state.setViewMode);
+  const rightSidebarMode = useStore(state => state.rightSidebarMode);
+  const setRightSidebarMode = useStore(state => state.setRightSidebarMode);
   const setShowExportModal = useStore(state => state.setShowExportModal);
 
   const handleExport = () => {
-    const code = generateCode(objects, keyframes, uiElements);
+    const code = generateCode(objects, keyframes, visuals);
     setShowExportModal(true, code);
   };
 
@@ -32,6 +34,21 @@ const Topbar = () => {
       <div style={{ display: 'flex', gap: '5px', background: 'var(--bg-dark)', padding: '4px', borderRadius: '6px' }}>
         <button className={`btn ${viewMode === '3d' ? 'btn-primary' : ''}`} onClick={() => setViewMode('3d')}>3D Editor</button>
         <button className={`btn ${viewMode === 'preview' ? 'btn-primary' : ''}`} onClick={() => setViewMode('preview')}>UI Preview</button>
+      </div>
+
+      <div style={{ display: 'flex', gap: '5px', background: 'var(--bg-dark)', padding: '4px', borderRadius: '6px', marginLeft: '10px' }}>
+        <button 
+          className={`btn ${rightSidebarMode === 'css' ? 'btn-primary' : ''}`} 
+          onClick={() => setRightSidebarMode(rightSidebarMode === 'css' ? 'properties' : 'css')}
+        >
+          ✨ CSS Effects
+        </button>
+        <button 
+          className={`btn ${rightSidebarMode === 'visuals' ? 'btn-primary' : ''}`} 
+          onClick={() => setRightSidebarMode(rightSidebarMode === 'visuals' ? 'properties' : 'visuals')}
+        >
+          🌈 Visuals
+        </button>
       </div>
 
       <div style={{ display: 'flex', gap: '5px', background: 'var(--bg-dark)', padding: '4px', borderRadius: '6px', margin: '0 10px' }}>

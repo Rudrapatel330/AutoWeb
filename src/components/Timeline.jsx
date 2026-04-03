@@ -4,58 +4,64 @@ import { useStore } from '../store';
 import EasingGraph, { EASING_PRESETS, getCSS, evaluateEasing } from './EasingGraph';
 
 const Timeline = () => {
-  const { selectedId, objects, uiElements, currentTime, setCurrentTime, isPlaying, setIsPlaying, addKeyframe, autoKeyframe, setAutoKeyframe, keyframes, updateKeyframeEasing, removeKeyframe, updateUiElement } = useStore();
+  const { selectedId, objects, currentTime, setCurrentTime, isPlaying, setIsPlaying, addKeyframe, autoKeyframe, setAutoKeyframe, keyframes, updateKeyframeEasing, removeKeyframe } = useStore();
 
   const selectedObj = objects.find(o => o.id === selectedId);
-  const selectedUi = uiElements ? uiElements.find(u => u.id === selectedId) : null;
-  const selectedElement = selectedObj || selectedUi;
-  const is3D = !!selectedObj;
-  const is2D = !!selectedUi;
+  const [selectedKfTime, setSelectedKfTime] = useState(null); // { time, channel }
 
-  const [selectedKfTime, setSelectedKfTime] = useState(null);
-
-  const kfs = selectedId ? (keyframes[selectedId] || []) : [];
-  const selectedKf = kfs.find(k => k.time === selectedKfTime);
+  const CHANNELS = [
+    { id: 'position', label: 'Position', color: '#3b82f6' },
+    { id: 'rotation', label: 'Rotation', color: '#10b981' },
+    { id: 'scale', label: 'Scale', color: '#f59e0b' }
+  ];
 
   const handleAddKeyframe = () => {
-    if (!selectedElement) return;
-
-    if (is3D) {
-      addKeyframe(currentTime, selectedId, {
-        position: [...selectedObj.position],
-        rotation: [...selectedObj.rotation],
-        scale: [...selectedObj.scale]
-      });
-    } else if (is2D) {
-      addKeyframe(currentTime, selectedId, {
-        left: selectedUi.style.left || '50%',
-        top: selectedUi.style.top || '50%',
-        rotate: selectedUi.style.rotate || '0deg',
-        opacity: selectedUi.style.opacity ?? '1',
-        scale2d: selectedUi.style.scale2d || '1',
-      });
-    }
+    if (!selectedObj) return;
+    const mode = useStore.getState().transformMode;
+    const channel = mode === 'translate' ? 'position' : (mode === 'rotate' ? 'rotation' : 'scale');
+    addKeyframe(currentTime, selectedId, channel, [...selectedObj[channel]]);
   };
 
-  const renderTrack = (label) => {
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        if (e.key === 'z' || e.key === 'Z') {
+          if (e.shiftKey) {
+            useStore.getState().redo();
+          } else {
+            useStore.getState().undo();
+          }
+          e.preventDefault();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const renderTrack = (channel) => {
+    const channelKfs = selectedId ? (keyframes[selectedId]?.[channel.id] || []) : [];
+    const isSelectedChannel = selectedKfTime?.time === currentTime && selectedKfTime?.channel === channel.id;
+
     return (
-      <div style={{ display: 'flex', alignItems: 'center', height: '24px', position: 'relative' }}>
-        <div style={{ width: '100px', fontSize: '10px', color: 'var(--text-muted)', paddingLeft: '10px' }}>{label}</div>
+      <div key={channel.id} style={{ display: 'flex', alignItems: 'center', height: '28px', position: 'relative', background: 'rgba(255,255,255,0.02)' }}>
+        <div style={{ width: '100px', fontSize: '10px', color: channel.color, paddingLeft: '10px', fontWeight: 'bold' }}>{channel.label}</div>
         <div style={{ flex: 1, position: 'relative', height: '100%', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-          {kfs.map(k => (
+          {channelKfs.map(k => (
             <div
               key={k.time}
-              onClick={(e) => { e.stopPropagation(); setSelectedKfTime(k.time); }}
+              onClick={(e) => { e.stopPropagation(); setSelectedKfTime({ time: k.time, channel: channel.id }); setCurrentTime(k.time); }}
               style={{
                 position: 'absolute',
                 left: `${(k.time / 10) * 100}%`,
                 top: '50%',
                 transform: 'translate(-50%, -50%) rotate(45deg)',
-                width: selectedKfTime === k.time ? '8px' : '6px',
-                height: selectedKfTime === k.time ? '8px' : '6px',
-                background: selectedKfTime === k.time ? '#f59e0b' : 'var(--accent)',
+                width: (selectedKfTime?.time === k.time && selectedKfTime?.channel === channel.id) ? '10px' : '7px',
+                height: (selectedKfTime?.time === k.time && selectedKfTime?.channel === channel.id) ? '10px' : '7px',
+                background: (selectedKfTime?.time === k.time && selectedKfTime?.channel === channel.id) ? '#fff' : channel.color,
                 cursor: 'pointer',
-                border: selectedKfTime === k.time ? '1px solid #fff' : 'none',
+                boxShadow: (selectedKfTime?.time === k.time && selectedKfTime?.channel === channel.id) ? `0 0 10px ${channel.color}` : 'none',
+                zIndex: (selectedKfTime?.time === k.time && selectedKfTime?.channel === channel.id) ? 2 : 1
               }}
               title={`Time: ${k.time}s | Easing: ${k.easing || 'ease-out'}`}
             />
@@ -88,56 +94,6 @@ const Timeline = () => {
     return () => cancelAnimationFrame(requestRef.current);
   }, [isPlaying]);
 
-  // Interpolate UI elements during playback
-  useEffect(() => {
-    if (!isPlaying) return;
-
-    const state = useStore.getState();
-    state.uiElements.forEach(ui => {
-      const frames = state.keyframes[ui.id];
-      if (!frames || frames.length === 0) return;
-
-      const t = state.currentTime;
-      let interpolated = {};
-
-      if (t <= frames[0].time) {
-        interpolated = { left: frames[0].left, top: frames[0].top, rotate: frames[0].rotate, opacity: frames[0].opacity, scale2d: frames[0].scale2d };
-      } else if (t >= frames[frames.length - 1].time) {
-        const last = frames[frames.length - 1];
-        interpolated = { left: last.left, top: last.top, rotate: last.rotate, opacity: last.opacity, scale2d: last.scale2d };
-      } else {
-        for (let i = 0; i < frames.length - 1; i++) {
-          if (t >= frames[i].time && t <= frames[i + 1].time) {
-            const f1 = frames[i];
-            const f2 = frames[i + 1];
-            const linearP = (t - f1.time) / (f2.time - f1.time);
-            
-            // Apply the easing curve from f2's easing (the target keyframe defines the easing INTO it)
-            const easingKey = f2.easing || f1.easing || 'ease-out';
-            const p = evaluateEasing(linearP, easingKey);
-
-            const lerpVal = (a, b) => a + (b - a) * p;
-
-            interpolated = {
-              left: `${lerpVal(parseFloat(f1.left), parseFloat(f2.left))}%`,
-              top: `${lerpVal(parseFloat(f1.top), parseFloat(f2.top))}%`,
-              rotate: `${lerpVal(parseFloat(f1.rotate), parseFloat(f2.rotate))}deg`,
-              opacity: `${lerpVal(parseFloat(f1.opacity ?? 1), parseFloat(f2.opacity ?? 1))}`,
-              scale2d: `${lerpVal(parseFloat(f1.scale2d ?? 1), parseFloat(f2.scale2d ?? 1))}`,
-            };
-            break;
-          }
-        }
-      }
-
-      if (Object.keys(interpolated).length > 0) {
-        state.updateUiElement(ui.id, {
-          style: { ...ui.style, ...interpolated }
-        });
-      }
-    });
-  }, [currentTime, isPlaying]);
-
   const [showEasingPopup, setShowEasingPopup] = useState(false);
   const easingWindowRef = useRef(null);
 
@@ -147,8 +103,8 @@ const Timeline = () => {
       return;
     }
 
-    const presets = Object.entries(EASING_PRESETS);
-    const currentEasing = selectedKf?.easing || 'ease-out';
+    const currentKf = selectedId && selectedKfTime ? keyframes[selectedId]?.[selectedKfTime.channel]?.find(k => k.time === selectedKfTime.time) : null;
+    const currentEasing = currentKf?.easing || 'ease-out';
 
     const popup = window.open('', 'EasingCurve', 'width=380,height=580,left=100,top=100,resizable=yes');
     easingWindowRef.current = popup;
@@ -174,7 +130,7 @@ const Timeline = () => {
 <label>CSS Output</label>
 <div class="css-out" id="cssOut"></div>
 <script>
-  const PRESETS = ${JSON.stringify(Object.fromEntries(presets.map(([k, v]) => [k, v])))};
+  const PRESETS = ${JSON.stringify(Object.fromEntries(Object.entries(EASING_PRESETS)))};
   let current = '${currentEasing}';
 
   function cubicBezier(t, p1, p2) {
@@ -249,16 +205,13 @@ const Timeline = () => {
   // Listen for messages from popup
   useEffect(() => {
     const handler = (e) => {
-      if (e.data?.type === 'easingChange' && selectedId && selectedKfTime !== null) {
-        updateKeyframeEasing(selectedId, selectedKfTime, e.data.easing);
+      if (e.data?.type === 'easingChange' && selectedId && selectedKfTime) {
+        updateKeyframeEasing(selectedId, selectedKfTime.time, selectedKfTime.channel, e.data.easing);
       }
     };
     window.addEventListener('message', handler);
     return () => window.removeEventListener('message', handler);
   }, [selectedId, selectedKfTime, updateKeyframeEasing]);
-
-  const trackLabels3D = ['Position X', 'Position Y', 'Position Z', 'Rotation X', 'Rotation Y', 'Rotation Z', 'Scale'];
-  const trackLabels2D = ['Left', 'Top', 'Rotation', 'Opacity', 'Scale'];
 
   return (
     <div className="glass-panel" style={{ height: '30%', minHeight: '250px', borderTop: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', zIndex: 10 }}>
@@ -275,7 +228,7 @@ const Timeline = () => {
           </label>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          {selectedKf && (
+          {selectedKfTime && (
             <button 
               className="btn" 
               style={{ fontSize: '11px', padding: '4px 10px' }}
@@ -288,11 +241,11 @@ const Timeline = () => {
           <button className="btn" onClick={() => setIsPlaying(!isPlaying)}>
             {isPlaying ? <Square size={14}/> : <Play size={14} />} {isPlaying ? 'Stop' : 'Play'}
           </button>
-          <button className="btn" onClick={handleAddKeyframe} disabled={!selectedElement}>
+          <button className="btn" onClick={handleAddKeyframe} disabled={!selectedObj}>
             <Plus size={14} /> Add Keyframe
           </button>
-          {selectedKf && (
-            <button className="btn" style={{ color: '#ef4444' }} onClick={() => { removeKeyframe(selectedId, selectedKfTime); setSelectedKfTime(null); }}>
+          {selectedKfTime && (
+            <button className="btn" style={{ color: '#ef4444' }} onClick={() => { removeKeyframe(selectedId, selectedKfTime.time, selectedKfTime.channel); setSelectedKfTime(null); }}>
               <Trash2 size={14} />
             </button>
           )}
@@ -315,11 +268,8 @@ const Timeline = () => {
 
       {/* Tracks */}
       <div style={{ flex: 1, overflowY: 'auto', background: 'rgba(0,0,0,0.2)', borderTop: '1px solid var(--border-color)' }}>
-        {selectedElement ? (
-          <>
-            {is3D && trackLabels3D.map(l => renderTrack(l))}
-            {is2D && trackLabels2D.map(l => renderTrack(l))}
-          </>
+        {selectedId && selectedObj ? (
+          CHANNELS.map(c => renderTrack(c))
         ) : (
           <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', color: 'var(--text-muted)', fontSize: '12px' }}>
             Select any element to view its animation tracks

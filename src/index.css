@@ -97,3 +97,78 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-muted);
 }
+
+/* Effects Preview Animations */
+@keyframes preview-spin {
+  100% { transform: rotate(360deg); }
+}
+@keyframes preview-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes preview-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+.preview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.preview-card {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 6px;
+  padding: 10px 5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.preview-card:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+.preview-card.active {
+  border-color: var(--accent);
+  background: rgba(59, 130, 246, 0.15);
+}
+
+.preview-icon-wrapper {
+  width: 24px;
+  height: 24px;
+  background: var(--accent);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+}
+
+/* Apply animations to the wrapper inside active or specifically previewing cards */
+.preview-card[data-effect="spin"] .preview-icon-wrapper {
+  animation: preview-spin 3s linear infinite;
+}
+.preview-card[data-effect="float"] .preview-icon-wrapper {
+  animation: preview-float 2s ease-in-out infinite;
+}
+.preview-card[data-effect="pulse"] .preview-icon-wrapper {
+  animation: preview-pulse 1.5s ease-in-out infinite;
+}
+
+/* Hover effects only trigger when the user hovers over the button */
+.preview-card:hover[data-effect="scale"] .preview-icon-wrapper {
+  transform: scale(1.2);
+  transition: transform 0.2s ease;
+}
+.preview-card:hover[data-effect="glow"] .preview-icon-wrapper {
+  box-shadow: 0 0 10px 2px rgba(96, 165, 250, 0.8);
+  background: var(--accent-hover);
+  transition: all 0.2s ease;
+}

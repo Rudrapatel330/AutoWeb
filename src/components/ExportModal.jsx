@@ -23,7 +23,7 @@ const ExportModal = () => {
         
         <div style={{ flex: 1, padding: '20px', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
           <p style={{ color: 'var(--text-muted)', marginBottom: '10px', fontSize: '14px' }}>
-            Since your browser is blocking local downloads, you can copy the fully generated code below. Save this code into an <code>index.html</code> file on your computer, double click it, and your 3D animated website will work!
+            Since your browser is blocking local downloads, you can copy the fully generated code below. Save this code into a <strong>NEW</strong> file (e.g., <code>my-site.html</code>) on your computer, and open it to see your animated website! <br/> ⚠️ <strong>Do not overwrite your project's index.html file.</strong>
           </p>
           <textarea 
             readOnly 

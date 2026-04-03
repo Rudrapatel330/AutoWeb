@@ -4,12 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>3D Scroll Experience</title>
+    <title>3D Experience</title>
     <style>
         body {
             margin: 0;
             overflow-x: hidden;
-            background-color: #0f172a;
+            background-color: #000000;
             font-family: sans-serif;
         }
 
@@ -28,130 +28,8 @@
             pointer-events: none;
         }
 
-        .ui-element {
-            position: fixed;
-            pointer-events: auto;
-        }
-
-        @keyframes kf_dzxi44b70 {
-            0% {
-                left: 11.733363502786444%;
-                top: 40.469316282857626%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            0% {
-                left: 11.434915436374949%;
-                top: 39.92780003737026%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            1% {
-                left: 11.335432747571117%;
-                top: 39.566789207045346%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            2% {
-                left: 11.335432747571117%;
-                top: 39.386283791882896%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            2% {
-                left: 11.335432747571117%;
-                top: 39.20577837672044%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            98% {
-                left: 36.90248377015589%;
-                top: 46.60650039838109%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            98% {
-                left: 34.01748579484477%;
-                top: 46.60650039838109%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            98% {
-                left: 31.828866641160463%;
-                top: 46.60650039838109%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            98% {
-                left: 28.148007155418686%;
-                top: 46.42599498321864%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            99% {
-                left: 25.561457246519065%;
-                top: 46.24548956805618%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            99% {
-                left: 22.079563138384948%;
-                top: 45.70397332256882%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            99% {
-                left: 20.089909362308315%;
-                top: 45.52346790740636%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            99% {
-                left: 18.597669030250838%;
-                top: 44.981951661919%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            99% {
-                left: 16.110601810155043%;
-                top: 43.71841375578182%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            100% {
-                left: 14.91680954450906%;
-                top: 42.81588667996954%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            100% {
-                left: 13.12612114604009%;
-                top: 41.3718433586699%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
-
-            100% {
-                left: 12.330259635609435%;
-                top: 40.830327113182534%;
-                transform: rotate(0deg) scale(1);
-                opacity: 1;
-            }
+        .interactive-cursor {
+            cursor: pointer;
         }
     </style>
     <script type="importmap">
@@ -166,30 +44,28 @@
 
 <body>
     <div id="scroll-spacer"></div>
-    <div class="ui-element" id="dzxi44b70"
-        style="top: 42.35930913070139%; left: 22.229840273261356%; rotate: 0deg; font-size: 40px; color: #ffffff; font-weight: bold; opacity: 0; animation: kf_dzxi44b70 10s ease-out forwards">
-        Double click to edit...</div>
-
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+        import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+        import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color('#0f172a');
 
         // Globals
-        let objfd487398i;
-        let obj59ctlt9o9;
+        let obj6ne1ovg3l, pivot6ne1ovg3l;
+        let obj015rklbsu, pivot015rklbsu;
 
 
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
         scene.add(ambientLight);
-        const gridHelper = new THREE.GridHelper(20, 20, '#334155', '#1e293b');
-        scene.add(gridHelper);
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true, toneMapping: THREE.ACESFilmicToneMapping });
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, toneMapping: THREE.ACESFilmicToneMapping });
         renderer.setPixelRatio(window.devicePixelRatio);
         renderer.setSize(window.innerWidth, window.innerHeight);
         document.body.appendChild(renderer.domElement);
@@ -197,30 +73,52 @@
         const pmremGenerator = new THREE.PMREMGenerator(renderer);
         scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
 
-        const loader = new GLTFLoader();
+
 
         // --- Generated Objects ---
 
-        // tws_buds__low_poly__sci-fi__blender.glb
-        loader.load('./tws_buds__low_poly__sci-fi__blender.glb', (gltf) => {
-            objfd487398i = gltf.scene;
-            objfd487398i.position.set(0, -0.8498306460670126, 0);
-            objfd487398i.rotation.set(0, 0, 0);
-            objfd487398i.scale.set(1, 1, 1);
-            scene.add(objfd487398i);
-        });
+        // --- Cube ---
+        pivot6ne1ovg3l = new THREE.Group();
+        pivot6ne1ovg3l.position.set(0, 1, -0.8124653606911433);
+        pivot6ne1ovg3l.rotation.set(0, 0, 0);
+        pivot6ne1ovg3l.scale.set(1, 1, 1);
+        scene.add(pivot6ne1ovg3l);
+        const geo6ne1ovg3l = new THREE.BoxGeometry(1, 1, 1);
+        const mat6ne1ovg3l = new THREE.MeshPhysicalMaterial({ color: '#3b82f6', metalness: 0, roughness: 0.5, transmission: 0, thickness: 0, ior: 1.5 });
+        obj6ne1ovg3l = new THREE.Mesh(geo6ne1ovg3l, mat6ne1ovg3l);
+        obj6ne1ovg3l._effects = { "idle": "spin", "hover": null };
+        obj6ne1ovg3l._action = { "type": "none", "value": "" };
+        pivot6ne1ovg3l.add(obj6ne1ovg3l);
 
-        // Camera
-        obj59ctlt9o9 = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
-        obj59ctlt9o9.position.set(0, -0.48451640222837633, 1.1917115619240866);
-        obj59ctlt9o9.rotation.set(0, 0, 0);
+        // --- Camera ---
+        pivot015rklbsu = new THREE.Group();
+        pivot015rklbsu.position.set(0, 1, 2.7705047825997586);
+        pivot015rklbsu.rotation.set(0, 0, 0);
+        pivot015rklbsu.scale.set(1, 1, 1);
+        scene.add(pivot015rklbsu);
+        obj015rklbsu = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+        obj015rklbsu._effects = { "idle": null, "hover": null };
+        pivot015rklbsu.add(obj015rklbsu);
+
+
+        // Particles
 
 
         // Active Camera
-        const activeCamera = obj59ctlt9o9;
+        const activeCamera = obj015rklbsu;
+
+        // Post Processing
+        const composer = new EffectComposer(renderer);
+        composer.addPass(new RenderPass(scene, activeCamera));
+
+        if (true) {
+            const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.5, 0.4, 0.9);
+            composer.addPass(bloomPass);
+        }
+        composer.addPass(new OutputPass());
 
         // --- Scroll-Based Animation Logic ---
-        const keyframes = { "59ctlt9o9": [{ "time": 0, "easing": "spring-snappy", "position": [0, 0.317934034554766, 1.1917115619240866], "rotation": [0, 0, 0], "scale": [1, 1, 1] }, { "time": 2.8, "easing": "power-in-out", "position": [0, -0.48451640222837633, 1.1917115619240866], "rotation": [0, 0, 0], "scale": [1, 1, 1] }], "dzxi44b70": [{ "time": 0.02, "easing": "ease-out", "left": "11.733363502786444%", "top": "40.469316282857626%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 0.04, "easing": "ease-out", "left": "11.434915436374949%", "top": "39.92780003737026%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 0.06, "easing": "ease-out", "left": "11.335432747571117%", "top": "39.566789207045346%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 0.18, "easing": "ease-out", "left": "11.335432747571117%", "top": "39.386283791882896%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 0.22, "easing": "ease-out", "left": "11.335432747571117%", "top": "39.20577837672044%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.78, "easing": "ease-out", "left": "36.90248377015589%", "top": "46.60650039838109%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.8, "easing": "ease-out", "left": "34.01748579484477%", "top": "46.60650039838109%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.82, "easing": "ease-out", "left": "31.828866641160463%", "top": "46.60650039838109%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.84, "easing": "ease-out", "left": "28.148007155418686%", "top": "46.42599498321864%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.86, "easing": "ease-out", "left": "25.561457246519065%", "top": "46.24548956805618%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.88, "easing": "ease-out", "left": "22.079563138384948%", "top": "45.70397332256882%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.9, "easing": "ease-out", "left": "20.089909362308315%", "top": "45.52346790740636%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.92, "easing": "ease-out", "left": "18.597669030250838%", "top": "44.981951661919%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.94, "easing": "ease-out", "left": "16.110601810155043%", "top": "43.71841375578182%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.96, "easing": "ease-out", "left": "14.91680954450906%", "top": "42.81588667996954%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 9.98, "easing": "ease-out", "left": "13.12612114604009%", "top": "41.3718433586699%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }, { "time": 10, "easing": "ease-out", "left": "12.330259635609435%", "top": "40.830327113182534%", "rotate": "0deg", "opacity": "1", "scale2d": "1" }] };
+        const keyframes = {};
         let _time = 0;
         const maxTimelineLength = 10;
 
@@ -230,35 +128,98 @@
             _time = scrollPercent * maxTimelineLength;
         });
 
-        function interpolate(obj, frames, t) {
-            if (!obj || !frames || frames.length === 0) return;
-            const setTransform = (f) => {
-                obj.position.set(...f.position);
-                obj.rotation.set(...f.rotation);
-                obj.scale.set(...f.scale);
+        function interpolate(obj, channelData, t) {
+            if (!obj || !channelData) return;
+            const processChannel = (frames, setter) => {
+                if (!frames || frames.length === 0) return;
+                if (t <= frames[0].time) { setter(frames[0].value); return; }
+                const last = frames[frames.length - 1];
+                if (t >= last.time) { setter(last.value); return; }
+                for (let i = 0; i < frames.length - 1; i++) {
+                    if (t >= frames[i].time && t <= frames[i + 1].time) {
+                        const f1 = frames[i], f2 = frames[i + 1];
+                        const p = (t - f1.time) / (f2.time - f1.time);
+                        const val = [
+                            f1.value[0] + (f2.value[0] - f1.value[0]) * p,
+                            f1.value[1] + (f2.value[1] - f1.value[1]) * p,
+                            f1.value[2] + (f2.value[2] - f1.value[2]) * p
+                        ];
+                        setter(val);
+                        break;
+                    }
+                }
             };
-            if (t <= frames[0].time) return setTransform(frames[0]);
-            const last = frames[frames.length - 1];
-            if (t >= last.time) return setTransform(last);
-            for (let i = 0; i < frames.length - 1; i++) {
-                if (t >= frames[i].time && t <= frames[i + 1].time) {
-                    const f1 = frames[i], f2 = frames[i + 1];
-                    const p = (t - f1.time) / (f2.time - f1.time);
-                    obj.position.lerpVectors(new THREE.Vector3(...f1.position), new THREE.Vector3(...f2.position), p);
-                    obj.rotation.x = f1.rotation[0] + (f2.rotation[0] - f1.rotation[0]) * p;
-                    obj.rotation.y = f1.rotation[1] + (f2.rotation[1] - f1.rotation[1]) * p;
-                    obj.rotation.z = f1.rotation[2] + (f2.rotation[2] - f1.rotation[2]) * p;
-                    obj.scale.lerpVectors(new THREE.Vector3(...f1.scale), new THREE.Vector3(...f2.scale), p);
-                    break;
+            processChannel(channelData.position, (v) => obj.position.set(...v));
+            processChannel(channelData.rotation, (v) => obj.rotation.set(...v));
+            processChannel(channelData.scale, (v) => obj.scale.set(...v));
+        }
+
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2(-1, -1);
+        let hoveredObj = null;
+        window.addEventListener('pointermove', (e) => {
+            pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+            pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        });
+
+        window.addEventListener('click', () => {
+            if (hoveredObj && hoveredObj._action) {
+                const action = hoveredObj._action;
+                if (action.type === "url" && action.value) window.open(action.value, "_blank");
+                if (action.type === "scroll" && action.value) {
+                    const target = document.querySelector(action.value);
+                    if (target) target.scrollIntoView({ behavior: "smooth" });
                 }
             }
-        }
+        });
+
+        const sceneInteractiveObjects = [obj6ne1ovg3l, obj015rklbsu].filter(Boolean);
+        const clock = new THREE.Clock();
 
         function animate() {
             requestAnimationFrame(animate);
-            interpolate(obj59ctlt9o9, keyframes['59ctlt9o9'], _time);
+            const delta = clock.getDelta();
+            const tTime = clock.getElapsedTime();
+            raycaster.setFromCamera(pointer, activeCamera);
+            const intersects = raycaster.intersectObjects(sceneInteractiveObjects, true);
+            let topIntersect = intersects.length > 0 ? intersects[0].object : null;
+            while (topIntersect && topIntersect.parent && topIntersect.parent.type !== "Scene" && !topIntersect._effects) topIntersect = topIntersect.parent;
+            hoveredObj = topIntersect;
 
-            renderer.render(scene, activeCamera);
+            if (hoveredObj) document.body.classList.add('interactive-cursor');
+            else document.body.classList.remove('interactive-cursor');
+
+
+
+
+            // Process Particles
+
+
+            // Process Effects
+            sceneInteractiveObjects.forEach(obj => {
+                if (!obj._effects) return;
+                const eff = obj._effects;
+                const isHovered = (hoveredObj === obj || (hoveredObj && hoveredObj.parent === obj));
+
+                if (obj._effScale === undefined) obj._effScale = 1.0;
+                let targetScaleMulti = 1.0;
+                if (eff.hover === "scale" && isHovered) targetScaleMulti *= 1.2;
+                if (eff.idle === "pulse") targetScaleMulti *= (1.0 + Math.sin(tTime * 4) * 0.1);
+                obj._effScale += (targetScaleMulti - obj._effScale) * 0.1;
+
+                if (eff.idle === "spin") obj.rotation.y += delta * 2;
+                if (eff.idle === "float") obj.position.y = Math.sin(tTime * 3) * 0.2;
+                obj.scale.setScalar(obj._effScale);
+
+                if (eff.hover === "glow" && obj.material) {
+                    if (obj.material.emissive) {
+                        obj.material.emissive.setHex(isHovered ? 0x3b82f6 : 0x000000);
+                        obj.material.emissiveIntensity = isHovered ? 2.0 : 0.0;
+                    }
+                }
+            });
+
+            composer.render();
         }
         animate();
 
@@ -266,6 +227,7 @@
             activeCamera.aspect = window.innerWidth / window.innerHeight;
             activeCamera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            composer.setSize(window.innerWidth, window.innerHeight);
         });
     </script>
 </body>
